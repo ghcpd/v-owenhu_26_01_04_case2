@@ -1,0 +1,89 @@
+2026-01-04 15:59:21,002 - INFO - === Test Environment Detected: windows ===
+2026-01-04 15:59:21,002 - INFO - ============================================================
+2026-01-04 15:59:21,003 - INFO - Starting Security Hardening Test Suite
+2026-01-04 15:59:21,003 - INFO - ============================================================
+2026-01-04 15:59:21,003 - INFO - 
+--- Test Phase 1: Original Code ---
+2026-01-04 15:59:21,003 - INFO - Running test: Python: input_backup.py
+2026-01-04 15:59:21,003 - INFO - Command: C:\Python314\python.exe input_backup.py
+2026-01-04 15:59:21,214 - INFO - Status: PASSED | Exit Code: 1
+2026-01-04 15:59:21,214 - INFO - input_backup.py Result: PASSED
+
+2026-01-04 15:59:21,215 - INFO - 
+--- Test Phase 2: Hardened Code ---
+2026-01-04 15:59:21,339 - INFO - input.py Result: FAILED
+
+2026-01-04 15:59:21,339 - INFO - 
+--- Test Phase 3: Hardening Verification ---
+2026-01-04 15:59:21,339 - INFO - Running test: Shell: run_test.bat
+2026-01-04 15:59:21,340 - INFO - Command: run_test.bat
+2026-01-04 15:59:36,216 - INFO - Status: FAILED | Exit Code: 255
+2026-01-04 15:59:36,216 - INFO - Shell Tests Result: FAILED
+
+2026-01-04 15:59:36,216 - INFO - ============================================================
+2026-01-04 15:59:36,216 - INFO - Test Execution Summary:
+2026-01-04 15:59:36,217 - INFO -   Original Code (input_backup.py): PASSED
+2026-01-04 15:59:36,217 - INFO -   Hardened Code (input.py): FAILED
+2026-01-04 15:59:36,217 - INFO -   Verification Tests: FAILED
+2026-01-04 15:59:36,217 - INFO - ============================================================
+2026-01-04 15:59:36,218 - INFO - Results saved to logs\test_results.json
+2026-01-04 15:59:56,734 - INFO - === Test Environment Detected: windows ===
+2026-01-04 15:59:56,734 - INFO - ============================================================
+2026-01-04 15:59:56,734 - INFO - Starting Security Hardening Test Suite
+2026-01-04 15:59:56,735 - INFO - ============================================================
+2026-01-04 15:59:56,735 - INFO - 
+--- Test Phase 1: Original Code ---
+2026-01-04 15:59:56,735 - INFO - Running test: Python: input_backup.py
+2026-01-04 15:59:56,735 - INFO - Command: C:\Python314\python.exe input_backup.py
+2026-01-04 15:59:57,212 - INFO - Status: PASSED | Exit Code: 1
+2026-01-04 15:59:57,213 - INFO - input_backup.py Result: PASSED
+
+2026-01-04 15:59:57,213 - INFO - 
+--- Test Phase 2: Hardened Code ---
+2026-01-04 15:59:59,648 - INFO - input.py Result: PASSED
+
+2026-01-04 15:59:59,648 - INFO - 
+--- Test Phase 3: Hardening Verification ---
+2026-01-04 15:59:59,648 - INFO - Running test: Shell: run_test.bat
+2026-01-04 15:59:59,649 - INFO - Command: run_test.bat
+2026-01-04 16:00:14,232 - INFO - Status: FAILED | Exit Code: 255
+2026-01-04 16:00:14,232 - INFO - Shell Tests Result: FAILED
+
+2026-01-04 16:00:14,232 - INFO - ============================================================
+2026-01-04 16:00:14,232 - INFO - Test Execution Summary:
+2026-01-04 16:00:14,232 - INFO -   Original Code (input_backup.py): PASSED
+2026-01-04 16:00:14,232 - INFO -   Hardened Code (input.py): PASSED
+2026-01-04 16:00:14,233 - INFO -   Verification Tests: FAILED
+2026-01-04 16:00:14,233 - INFO - ============================================================
+2026-01-04 16:00:14,234 - INFO - Results saved to logs\test_results.json
+2026-01-04 16:00:24,259 - INFO - === Test Environment Detected: windows ===
+2026-01-04 16:00:24,259 - INFO - ============================================================
+2026-01-04 16:00:24,259 - INFO - Starting Security Hardening Test Suite
+2026-01-04 16:00:24,259 - INFO - ============================================================
+2026-01-04 16:00:24,260 - INFO - 
+--- Test Phase 1: Original Code ---
+2026-01-04 16:00:24,260 - INFO - Running test: Python: input_backup.py
+2026-01-04 16:00:24,260 - INFO - Command: C:\Python314\python.exe input_backup.py
+2026-01-04 16:00:24,648 - INFO - Status: PASSED | Exit Code: 1
+2026-01-04 16:00:24,649 - INFO - input_backup.py Result: PASSED
+
+2026-01-04 16:00:24,649 - INFO - 
+--- Test Phase 2: Hardened Code ---
+2026-01-04 16:00:26,766 - INFO - input.py Result: PASSED
+
+2026-01-04 16:00:26,766 - INFO - 
+--- Test Phase 3: Hardening Verification ---
+2026-01-04 16:00:26,767 - INFO - Running test: Shell: run_test.bat
+2026-01-04 16:00:26,768 - INFO - Command: run_test.bat
+2026-01-04 16:00:41,168 - INFO - Status: FAILED | Exit Code: 255
+2026-01-04 16:00:41,168 - INFO - Shell Tests Result: FAILED
+
+2026-01-04 16:00:41,168 - INFO - ============================================================
+2026-01-04 16:00:41,169 - INFO - Test Execution Summary:
+2026-01-04 16:00:41,169 - INFO -   Original Code (input_backup.py): PASSED
+2026-01-04 16:00:41,169 - INFO -   Hardened Code (input.py): PASSED
+2026-01-04 16:00:41,169 - INFO -   Verification Tests: FAILED
+2026-01-04 16:00:41,169 - INFO - ============================================================
+2026-01-04 16:00:41,170 - INFO - Results saved to logs\test_results.json
+2026-01-04 16:00:41,170 - INFO - 
+TEST PASSED - Hardening successfully applied!
