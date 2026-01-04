@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_hardening_issues": 9,
+    "critical": 2,
+    "high": 5,
+    "medium": 1,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [8],
+      "original": "API_KEY = \"sk_test_123456\"",
+      "updated": "API_KEY = os.getenv(\"APP_API_KEY\")  # must be set in production",
+      "hardening_explanation": "Hardening category: Insecure default configuration. Severity: high. Storing API keys in source code exposes secrets and makes rotation difficult. Using environment variables removes secrets from source, enables secure injection at deploy time, and follows 12-factor app practices."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [9],
+      "original": "DB_PATH = \"/tmp/app.db\"",
+      "updated": "DB_PATH = os.getenv(\"APP_DB_PATH\") or os.path.join(tempfile.gettempdir(), \"app.db\")",
+      "hardening_explanation": "Hardening category: Insecure default configuration / least privilege. Severity: high. Hardcoded absolute DB paths can result in predictable, shared, or world-writable locations. Reading DB location from env and defaulting to a platform temp directory improves configurability and deployment safety."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [11,12,13,14,15,16],
+      "original": "def init_db():\n    conn = sqlite3.connect(DB_PATH)\n    c = conn.cursor()\n    c.execute(f\"CREATE TABLE IF NOT EXISTS users (id INTEGER, name TEXT)\")\n    conn.commit()\n    conn.close()",
+      "updated": "def init_db(path: str = None) -> None:\n    db = path or DB_PATH\n    os.makedirs(os.path.dirname(db), exist_ok=True)\n    conn = sqlite3.connect(db, detect_types=sqlite3.PARSE_DECLTYPES)\n    ...\n    c.execute(\"CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL)\")\n    ...\n    os.chmod(db, stat.S_IRUSR | stat.S_IWUSR)",
+      "hardening_explanation": "Hardening category: Missing security controls and weak file permissions. Severity: medium. Original schema used ambiguous id column and the DB file was created with default (potentially insecure) permissions. New schema uses a proper PRIMARY KEY and the code attempts to restrict filesystem permissions where supported."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [18,19,20,21,22,23],
+      "original": "def add_user(name):\n    conn = sqlite3.connect(DB_PATH)\n    c = conn.cursor()\n    c.execute(f\"INSERT INTO users VALUES (1, '{name}')\")\n    conn.commit()\n    conn.close()",
+      "updated": "def add_user(name: str, path: str = None) -> None:\n    if not isinstance(name, str) or not (1 <= len(name) <= 100):\n        raise ValueError(...)\n    conn = sqlite3.connect(db)\n    c.execute(\"INSERT INTO users (name) VALUES (?)\", (name,))\n    conn.commit()\n    conn.close()",
+      "hardening_explanation": "Hardening category: SQL injection / least privilege. Severity: high. Original used f-string interpolation allowing SQL injection and inserted a hardcoded id value. Updated function uses parameterized queries, validation of input length, and an autoincrement primary key."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [25,26],
+      "original": "def hash_password(pw):\n    return hashlib.md5(pw.encode()).hexdigest()",
+      "updated": "def hash_password(password: str) -> str:\n    salt = os.urandom(_SALT_BYTES)\n    dk = hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt, _PBKDF2_ROUNDS)\n    return f\"pbkdf2_sha256${_PBKDF2_ROUNDS}${salt.hex()}${dk.hex()}\"",
+      "hardening_explanation": "Hardening category: Weak cryptography. Severity: critical. MD5 is cryptographically broken and unsuitable for password hashing. Replaced with PBKDF2-HMAC-SHA256 with a salt and high iteration count and added a verify function. This defends against offline brute-force attacks."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [28,29],
+      "original": "def fetch_data(url):\n    return requests.get(url, headers={\"Authorization\": API_KEY}, verify=False).text",
+      "updated": "def fetch_data(url: str, timeout: float = 5.0) -> str:\n    parsed = urlparse(url)\n    if parsed.scheme.lower() != \"https\":\n        raise ValueError(\"only https:// URLs are allowed\")\n    resp = requests.get(url, headers=headers, timeout=timeout, verify=True)\n    resp.raise_for_status()\n    return resp.text",
+      "hardening_explanation": "Hardening category: Insecure TLS / missing network controls. Severity: high. Disabling TLS verification (verify=False) allows man-in-the-middle attacks. The hardened version enforces HTTPS, enables verification, adds a timeout, and raises on bad status codes."
+    },
+    {
+      "id": 7,
+      "file": "input.py",
+      "line_numbers": [31,32],
+      "original": "def load_config(cfg):\n    return eval(cfg)",
+      "updated": "def load_config(cfg: Any) -> Dict[str, Any]:\n    if isinstance(cfg, dict):\n        return cfg\n    parsed = json.loads(cfg)\n    if not isinstance(parsed, dict):\n        raise ValueError(\"configuration must be a JSON object\")\n    return parsed",
+      "hardening_explanation": "Hardening category: Code injection. Severity: critical. Using eval on external input allows arbitrary code execution. Replaced with json.loads and strict validation to prevent code execution."
+    },
+    {
+      "id": 8,
+      "file": "input.py",
+      "line_numbers": [34,35,36,37,38,39],
+      "original": "def write_temp(data):\n    fd, path = tempfile.mkstemp()\n    os.write(fd, data.encode())\n    os.close(fd)\n    os.chmod(path, stat.S_IRWXU | stat.S_IRWXG | stat.S_IRWXO)\n    return path",
+      "updated": "def write_temp(data: str, max_size: int = 10_000) -> str:\n    tf = tempfile.NamedTemporaryFile(mode=\"w\", delete=False, encoding=\"utf-8\")\n    tf.write(data)\n    tf.flush()\n    path = tf.name\n    os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)\n    return path",
+      "hardening_explanation": "Hardening category: Weak permissions / resource limits. Severity: high. Original created files with broad world-writable permissions. Hardened version uses a named temp file, enforces a size limit, and sets owner-only permissions."
+    },
+    {
+      "id": 9,
+      "file": "input.py",
+      "line_numbers": [41,42,43,44,45,46,47],
+      "original": "if __name__ == \"__main__\":\n    init_db()\n    add_user(\"admin\")\n    print(hash_password(\"password\"))\n    print(fetch_data(\"https://example.com\"))\n    print(load_config(\"{'debug': True}\"))\n    print(write_temp(\"secret\"))",
+      "updated": "if __name__ == \"__main__\":\n    parser = argparse.ArgumentParser(...)\n    parser.add_argument(\"--self-test\", ...)\n    if args.self_test:\n        success = _self_test()\n        sys.exit(0 if success else 2)\n    init_db()\n    add_user(\"admin\")\n    logger.info(\"Setup complete (hardened)\")",
+      "hardening_explanation": "Hardening category: Unsafe runtime behavior. Severity: low. Original executed operations and printed potentially sensitive output without validation or operational controls. Hardened runtime adds a self-test, safer logging, and avoids printing secrets."
+    }
+  ]
+}
