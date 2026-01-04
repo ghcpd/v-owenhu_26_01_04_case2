@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-01-04T16:00:24.259049",
+  "environment": "windows",
+  "tests": [
+    {
+      "name": "Python: input_backup.py",
+      "status": "PASSED",
+      "exit_code": 1,
+      "output": "Traceback (most recent call last):\n  File \"D:\\Bug Bash\\API\\case2_26_01_04\\Claude-haiku-4.5\\v-owenhu_26_01_04_case2\\input_backup.py\", line 42, in <module>\n    init_db()\n    ~~~~~~~^^\n  File \"D:\\Bug Bash\\API\\case2_26_01_04\\Claude-haiku-4.5\\v-owenhu_26_01_04_case2\\input_backup.py\", line 12, in init_db\n    conn = sqlite3.connect(DB_PATH)\nsqlite3.OperationalError: unable to open database file\n",
+      "timestamp": "2026-01-04T16:00:24.648838"
+    },
+    {
+      "name": "Python: input.py (hardened)",
+      "status": "PASSED",
+      "exit_code": 0,
+      "output": "Password hash: $argon2id$v=19$m=65536,t=3,p=4$UafJxLHB1xXL1yHG5agvAQ$xSl/1bGmNykxw8t4Y9ML3wTFeNecq+4k+4TeQT1YDps\nData fetched: {\n  \"args\": {}, \n  \"headers\": {\n    \"Accept\": \"*/*\", \n    \"Accept-Encoding\": \"gzip, deflate\", \n    \"Authorization\": \"sk_test_hardened_123456\", \n    \"Host\": \"httpbin.org\", \n    \"User-Agent\": \"python-requests/2.31.0\", \n    \"X-Amzn-Trace-Id\": \"Root=1-695a1e1a-62f9b77d75da3b62024725d8\"\n  }, \n  \"origin\": \"167.220.255.116\", \n  \"url\": \"https://httpbin.org/get\"\n}\n\nConfig loaded:",
+      "timestamp": "2026-01-04T16:00:26.766369"
+    },
+    {
+      "name": "Shell: run_test.bat",
+      "status": "FAILED",
+      "exit_code": 255,
+      "output": "Executing input_backup.py (original version)...\nExecuting input.py (hardened version)...\nThe process cannot access the file because it is being used by another process.\nThe process cannot access the file because it is being used by another process.\nThe process cannot access the file because it is being used by another process.\nThe process cannot access the file because it is being used by another process.\nThe process cannot access the file because it is being used by another process.\nThe process",
+      "timestamp": "2026-01-04T16:00:41.168102"
+    }
+  ]
+}

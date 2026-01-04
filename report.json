@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_hardening_issues": 9,
+    "critical": 3,
+    "high": 3,
+    "medium": 3,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [9],
+      "original": "API_KEY = \"sk_test_123456\"",
+      "updated": "API_KEY = os.getenv('API_KEY')\nif not API_KEY:\n    logger.error(\"API_KEY environment variable not set\")\n    raise ValueError(\"API_KEY must be set in environment variables\")",
+      "hardening_explanation": "CRITICAL - Credentials Management. Hardcoded API keys in source code violate security best practices and create exposure risks. Using environment variables prevents credentials from being committed to version control and enables secure deployment practices. This aligns with OWASP guidelines for secrets management."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [14],
+      "original": "c.execute(f\"CREATE TABLE IF NOT EXISTS users (id INTEGER, name TEXT)\")",
+      "updated": "c.execute(\"\"\"CREATE TABLE IF NOT EXISTS users \n                     (id INTEGER PRIMARY KEY, name TEXT NOT NULL)\"\"\")",
+      "hardening_explanation": "CRITICAL - SQL Injection Prevention. Using f-strings for SQL queries is vulnerable to injection attacks. Although this specific CREATE TABLE is not directly user-input dependent, proper parameterized queries establish secure patterns. Added PRIMARY KEY constraint and NOT NULL validation for defense-in-depth."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [21],
+      "original": "c.execute(f\"INSERT INTO users VALUES (1, '{name}')\")",
+      "updated": "c.execute(\"INSERT INTO users (name) VALUES (?)\", (validated_name,))",
+      "hardening_explanation": "CRITICAL - SQL Injection Prevention. Direct string interpolation allows SQL injection attacks. Parameterized queries with ? placeholders prevent this vulnerability. Input validation wrapper ensures defense-in-depth. This is a primary OWASP vulnerability category."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [25],
+      "original": "def hash_password(pw):\n    return hashlib.md5(pw.encode()).hexdigest()",
+      "updated": "def hash_password(pw):\n    try:\n        if not isinstance(pw, str):\n            raise TypeError(\"Password must be a string\")\n        if len(pw) < 8:\n            raise ValueError(\"Password must be at least 8 characters\")\n        if len(pw) > 255:\n            raise ValueError(\"Password exceeds maximum length\")\n        \n        # Use Argon2 for password hashing (OWASP recommended)\n        hashed = ph.hash(pw)\n        logger.info(\"Password hashed successfully with Argon2\")\n        return hashed",
+      "hardening_explanation": "HIGH - Cryptography & Password Management. MD5 is cryptographically broken and unsuitable for password hashing. Argon2 is the OWASP-recommended password hashing algorithm with built-in protection against GPU/ASIC attacks. Added input validation (minimum length 8 chars) enforces password complexity requirements. Proper error handling prevents information leakage."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [28],
+      "original": "return requests.get(url, headers={\"Authorization\": API_KEY}, verify=False).text",
+      "updated": "response = requests.get(\n            validated_url,\n            headers={\"Authorization\": API_KEY},\n            verify=True,  # Enable SSL verification\n            timeout=REQUEST_TIMEOUT  # Prevent hanging requests\n        )\nresponse.raise_for_status()  # Raise exception for HTTP errors",
+      "hardening_explanation": "HIGH - Transport Security & Resource Limits. verify=False disables SSL/TLS certificate verification, enabling MITM attacks. Added: (1) verify=True to validate certificates, (2) REQUEST_TIMEOUT to prevent DoS via hanging connections, (3) raise_for_status() for error detection. This prevents network-level attacks and resource exhaustion."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [28],
+      "original": "REQUEST_TIMEOUT = (undefined in original)",
+      "updated": "REQUEST_TIMEOUT = 10",
+      "hardening_explanation": "MEDIUM - Resource Limits & DoS Prevention. Missing timeout on HTTP requests can cause application hangs if the remote server is unresponsive, enabling slowloris-style DoS. Setting timeout=10 seconds prevents resource exhaustion and ensures application availability."
+    },
+    {
+      "id": 7,
+      "file": "input.py",
+      "line_numbers": [31],
+      "original": "def load_config(cfg):\n    return eval(cfg)",
+      "updated": "def load_config(cfg):\n    try:\n        if not isinstance(cfg, str):\n            raise TypeError(\"Config must be a string\")\n        \n        # Use json.loads() instead of eval() for safe parsing\n        config = json.loads(cfg)\n        \n        # Validate config structure\n        if not isinstance(config, dict):\n            raise ValueError(\"Config must be a JSON object\")\n        \n        logger.info(\"Configuration loaded safely using JSON parser\")\n        return config",
+      "hardening_explanation": "CRITICAL - Code Execution Prevention. eval() executes arbitrary Python code and is extremely dangerous. Any untrusted input can lead to RCE (Remote Code Execution). json.loads() safely parses JSON without executing code. This eliminates a critical injection vector. Never use eval() for untrusted input."
+    },
+    {
+      "id": 8,
+      "file": "input.py",
+      "line_numbers": [36],
+      "original": "os.chmod(path, stat.S_IRWXU | stat.S_IRWXG | stat.S_IRWXO)",
+      "updated": "os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)  # 600 permissions",
+      "hardening_explanation": "HIGH - Least Privilege & Access Control. Setting permissions to 777 (rwxrwxrwx) violates the principle of least privilege. Any user can read/modify temporary files. Using 0o600 (owner read/write only) restricts access. This prevents information disclosure and tampering attacks. Temporary files often contain sensitive data."
+    },
+    {
+      "id": 9,
+      "file": "input.py",
+      "line_numbers": [1, 14, 21, 28, 31, 34],
+      "original": "No explicit error handling or input validation throughout",
+      "updated": "Added: (1) validate_input() function with type checking, length limits, and character whitelisting; (2) Comprehensive try-except blocks with logging; (3) Type validation for all functions; (4) Max length constraints; (5) Detailed error messages in logs",
+      "hardening_explanation": "MEDIUM - Defensive Programming & Secure Error Handling. Original code lacks input validation and error handling, enabling injection attacks and information leakage. Hardened version includes: parameterized inputs, type checking, length limits, proper exception handling, and detailed logging. Secure error messages prevent information disclosure while maintaining debuggability."
+    }
+  ]
+}

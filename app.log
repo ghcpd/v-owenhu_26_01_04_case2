@@ -1,0 +1,12 @@
+2026-01-04 15:59:57,618 - __main__ - INFO - Database initialized successfully
+2026-01-04 15:59:57,624 - __main__ - INFO - User added successfully: admin
+2026-01-04 15:59:57,671 - __main__ - INFO - Password hashed successfully with Argon2
+2026-01-04 15:59:59,617 - __main__ - INFO - Data fetched successfully from https://httpbin.org/get
+2026-01-04 15:59:59,619 - __main__ - INFO - Configuration loaded safely using JSON parser
+2026-01-04 15:59:59,621 - __main__ - INFO - Temporary file created with secure permissions: C:\Users\v-owenhu\AppData\Local\Temp\tmp8_r6z7x2
+2026-01-04 16:00:24,988 - __main__ - INFO - Database initialized successfully
+2026-01-04 16:00:24,997 - __main__ - INFO - User added successfully: admin
+2026-01-04 16:00:25,044 - __main__ - INFO - Password hashed successfully with Argon2
+2026-01-04 16:00:26,734 - __main__ - INFO - Data fetched successfully from https://httpbin.org/get
+2026-01-04 16:00:26,738 - __main__ - INFO - Configuration loaded safely using JSON parser
+2026-01-04 16:00:26,742 - __main__ - INFO - Temporary file created with secure permissions: C:\Users\v-owenhu\AppData\Local\Temp\tmpehi23hs4
