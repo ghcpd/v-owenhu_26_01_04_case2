@@ -1,0 +1,2 @@
+# pinned minimal runtime requirements
+requests==2.31.0

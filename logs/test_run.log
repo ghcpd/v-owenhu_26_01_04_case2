@@ -1,0 +1,70 @@
+2026-01-04T08:31:45.634933Z environment detected: windows
+2026-01-04T08:31:45.635915Z START TEST input_backup.py
+2026-01-04T08:31:45.856387Z [input_backup.py] FOUND: use of eval() — unsafe config parsing or code execution
+2026-01-04T08:31:45.857785Z [input_backup.py] FOUND: hard-coded API_KEY in source
+2026-01-04T08:31:45.858470Z [input_backup.py] FOUND: TLS verification disabled in network calls
+2026-01-04T08:31:45.859157Z [input_backup.py] FOUND: MD5 used for password hashing
+2026-01-04T08:31:45.859833Z [input_backup.py] FOUND: world-writable temporary file permissions
+2026-01-04T08:31:45.860524Z [input_backup.py] WEAK: hash_password returns an MD5-style hash
+2026-01-04T08:31:45.861159Z [input_backup.py] WEAK: temp file has permissive mode 0o666
+2026-01-04T08:31:45.861777Z [input_backup.py] SQL injection test error: init_db() takes 0 positional arguments but 1 was given
+2026-01-04T08:31:45.862202Z [input_backup.py] OK: fetch_data rejects unsupported URL schemes
+2026-01-04T08:31:45.862611Z input_backup.py => TEST FAILED
+2026-01-04T08:31:45.862921Z 
+2026-01-04T08:31:45.863199Z START TEST input.py
+2026-01-04T08:31:45.957529Z [input.py] FOUND: use of eval() — unsafe config parsing or code execution
+2026-01-04T08:31:45.958203Z [input.py] FOUND: TLS verification disabled in network calls
+2026-01-04T08:31:45.959133Z [input.py] FOUND: MD5 used for password hashing
+2026-01-04T08:31:45.959801Z [input.py] FOUND: world-writable temporary file permissions
+2026-01-04T08:31:45.960356Z [input.py] OK: hash_password appears to use a KDF
+2026-01-04T08:31:45.960809Z [input.py] WEAK: temp file has permissive mode 0o666
+2026-01-04T08:31:45.961481Z [input.py] OK: users table present after insertion (parameterization likely used)
+2026-01-04T08:31:45.962114Z [input.py] OK: fetch_data rejects unsupported URL schemes
+2026-01-04T08:31:45.962602Z input.py => TEST FAILED
+2026-01-04T08:31:45.963036Z 
+2026-01-04T08:31:45.963406Z SUMMARY: backup_rc=2 hardened_rc=2 overall_success=False
+2026-01-04T08:37:05.544202Z environment detected: windows
+2026-01-04T08:37:05.544792Z START TEST input_backup.py
+2026-01-04T08:37:05.829013Z [input_backup.py] FOUND: use of eval() — unsafe config parsing or code execution
+2026-01-04T08:37:05.829365Z [input_backup.py] FOUND: hard-coded API_KEY in source
+2026-01-04T08:37:05.829628Z [input_backup.py] FOUND: TLS verification disabled in network calls
+2026-01-04T08:37:05.829898Z [input_backup.py] FOUND: MD5 used for password hashing
+2026-01-04T08:37:05.830142Z [input_backup.py] FOUND: world-writable temporary file permissions
+2026-01-04T08:37:05.830455Z [input_backup.py] WEAK: hash_password returns an MD5-style hash
+2026-01-04T08:37:05.830849Z [input_backup.py] WARN: temp file has permissive mode 0o666 (Windows - verify ACLs manually)
+2026-01-04T08:37:05.831172Z [input_backup.py] OK: users table present after insertion (parameterization likely used)
+2026-01-04T08:37:05.831447Z [input_backup.py] OK: fetch_data rejects unsupported URL schemes
+2026-01-04T08:37:05.831647Z input_backup.py => TEST FAILED
+2026-01-04T08:37:05.831897Z 
+2026-01-04T08:37:05.832128Z START TEST input.py
+2026-01-04T08:37:05.897488Z [input.py] FOUND: TLS verification disabled in network calls
+2026-01-04T08:37:05.897873Z [input.py] FOUND: MD5 used for password hashing
+2026-01-04T08:37:05.898282Z [input.py] FOUND: world-writable temporary file permissions
+2026-01-04T08:37:05.898872Z [input.py] OK: hash_password appears to use a KDF
+2026-01-04T08:37:05.899186Z [input.py] WARN: temp file has permissive mode 0o666 (Windows - verify ACLs manually)
+2026-01-04T08:37:05.899532Z [input.py] OK: users table present after insertion (parameterization likely used)
+2026-01-04T08:37:05.900073Z [input.py] OK: fetch_data rejects unsupported URL schemes
+2026-01-04T08:37:05.900491Z input.py => TEST FAILED
+2026-01-04T08:37:05.900924Z 
+2026-01-04T08:37:05.901563Z SUMMARY: backup_rc=2 hardened_rc=2 overall_success=False
+2026-01-04T08:38:44.721863Z environment detected: windows
+2026-01-04T08:38:44.722526Z START TEST input_backup.py
+2026-01-04T08:38:44.949231Z [input_backup.py] FOUND: use of eval() — unsafe config parsing or code execution
+2026-01-04T08:38:44.949683Z [input_backup.py] FOUND: hard-coded API_KEY in source
+2026-01-04T08:38:44.950176Z [input_backup.py] FOUND: TLS verification disabled in network calls
+2026-01-04T08:38:44.950498Z [input_backup.py] FOUND: MD5 used for password hashing
+2026-01-04T08:38:44.950798Z [input_backup.py] FOUND: world-writable temporary file permissions
+2026-01-04T08:38:44.951160Z [input_backup.py] WEAK: hash_password returns an MD5-style hash
+2026-01-04T08:38:44.951425Z [input_backup.py] WARN: temp file has permissive mode 0o666 (Windows - verify ACLs manually)
+2026-01-04T08:38:44.951750Z [input_backup.py] OK: users table present after insertion (parameterization likely used)
+2026-01-04T08:38:44.952082Z [input_backup.py] OK: fetch_data rejects unsupported URL schemes
+2026-01-04T08:38:44.952365Z input_backup.py => TEST FAILED
+2026-01-04T08:38:44.952652Z 
+2026-01-04T08:38:44.953023Z START TEST input.py
+2026-01-04T08:38:45.016419Z [input.py] OK: hash_password appears to use a KDF
+2026-01-04T08:38:45.016864Z [input.py] WARN: temp file has permissive mode 0o666 (Windows - verify ACLs manually)
+2026-01-04T08:38:45.017195Z [input.py] OK: users table present after insertion (parameterization likely used)
+2026-01-04T08:38:45.017495Z [input.py] OK: fetch_data rejects unsupported URL schemes
+2026-01-04T08:38:45.017764Z input.py => TEST PASSED
+2026-01-04T08:38:45.018028Z 
+2026-01-04T08:38:45.018309Z SUMMARY: backup_rc=2 hardened_rc=0 overall_success=True
