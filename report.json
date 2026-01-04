@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_hardening_issues": 9,
+    "critical": 3,
+    "high": 3,
+    "medium": 2,
+    "low": 1
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [8],
+      "original": "API_KEY = \"sk_test_123456\"",
+      "updated": "API_KEY read from environment (no hard-coded secret).",
+      "hardening_explanation": "Hardening category: insecure default configuration / secret management.\nSeverity: high.\nWhy: embedding secrets in source code leads to credential leakage and makes rotation impossible.\nFix: read API keys from environment or a secrets store; fail fast when missing. This prevents accidental secret commits and supports secure deployment flows."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [9],
+      "original": "DB_PATH = \"/tmp/app.db\"",
+      "updated": "DB_PATH is configurable and defaults to an application-controlled data directory with restrictive permissions.",
+      "hardening_explanation": "Hardening category: insecure default configuration / least privilege.\nSeverity: high.\nWhy: using a global temporary directory (/tmp) can introduce TOCTOU, symlink, and multi-tenant exposure risks.\nFix: place data in an application-owned directory, create directories with 0700 and DB files with 0600. Make path configurable via environment variables."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [21],
+      "original": "c.execute(f\"INSERT INTO users VALUES (1, '{name}')\")",
+      "updated": "c.execute(\"INSERT INTO users (name) VALUES (?)\", (name,))",
+      "hardening_explanation": "Hardening category: SQL injection / unsafe input handling.\nSeverity: critical.\nWhy: constructing SQL with string interpolation allows an attacker-controlled \"name\" to inject SQL and modify or destroy data.\nFix: use parameterized queries and validate input sizes and characters. This prevents injection regardless of input content."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [25,26],
+      "original": "def hash_password(pw):\n    return hashlib.md5(pw.encode()).hexdigest()",
+      "updated": "PBKDF2-HMAC-SHA256 with per-password salt and iterations (pbkdf2_sha256$...)",
+      "hardening_explanation": "Hardening category: weak cryptography.\nSeverity: critical.\nWhy: MD5 is cryptographically broken and unsuitable for password storage (fast, no salt).\nFix: use a slow, salted KDF (PBKDF2, bcrypt, Argon2) with adequate iteration counts and store algorithm/version metadata for future migration."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [29],
+      "original": "return requests.get(url, headers={\"Authorization\": API_KEY}, verify=False).text",
+      "updated": "requests.get(..., timeout=..., verify=True) with URL validation and explicit error handling",
+      "hardening_explanation": "Hardening category: insecure communications / missing network controls.\nSeverity: high.\nWhy: TLS verification disabled (verify=False) allows man-in-the-middle attacks. No timeout increases risk of resource exhaustion.\nFix: validate URL scheme, enforce TLS verification, set reasonable timeouts, and fail cleanly on errors. Read API keys from secure configuration."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [31,32],
+      "original": "def load_config(cfg):\n    return eval(cfg)",
+      "updated": "Use json.loads() with ast.literal_eval() fallback and explicit size/shape checks",
+      "hardening_explanation": "Hardening category: code injection / unsafe parsing.\nSeverity: critical.\nWhy: eval() executes arbitrary code in the context of the process — a direct remote code execution vector if attacker-controlled data is parsed.\nFix: accept JSON or safe Python literals via ast.literal_eval; enforce size limits and validate resulting structure."
+    },
+    {
+      "id": 7,
+      "file": "input.py",
+      "line_numbers": [34,35,38],
+      "original": "fd, path = tempfile.mkstemp()\n    os.write(fd, data.encode())\n    ...\n    os.chmod(path, stat.S_IRWXU | stat.S_IRWXG | stat.S_IRWXO)",
+      "updated": "Use NamedTemporaryFile(delete=False), write with encoding, set file perms to 0o600, enforce maximum data size",
+      "hardening_explanation": "Hardening category: insecure file permissions / least privilege.\nSeverity: high.\nWhy: creating world-writable temporary files (0777) exposes sensitive data to other local users and increases risk of symlink attacks.\nFix: create files with restrictive permissions (0600), limit size, and use safe tempfile APIs."
+    },
+    {
+      "id": 8,
+      "file": "input.py",
+      "line_numbers": [11,12,13,14,15,16],
+      "original": "def init_db():\n    conn = sqlite3.connect(DB_PATH)\n    c = conn.cursor()\n    c.execute(f\"CREATE TABLE IF NOT EXISTS users (id INTEGER, name TEXT)\")\n    conn.commit()\n    conn.close()",
+      "updated": "Create a proper PRIMARY KEY, use parameterized queries elsewhere, and enforce file permissions after creation",
+      "hardening_explanation": "Hardening category: insecure schema / missing defensive controls.\nSeverity: medium.\nWhy: schema lacks a primary key and relies on caller-supplied IDs; defensive checks and file-permission enforcement are missing.\nFix: use AUTOINCREMENT primary key, validate inputs, and ensure DB file permissions are set to 0600."
+    },
+    {
+      "id": 9,
+      "file": "input.py",
+      "line_numbers": [1, -1],
+      "original": "(global) no structured logging, no input validation and no resource limits across functions",
+      "updated": "Added logging, input validation, size limits, and explicit exceptions",
+      "hardening_explanation": "Hardening category: missing defensive mechanisms / observability.\nSeverity: low.\nWhy: without logging, limits, and clear errors, diagnosing and safely operating the app is difficult.\nFix: add structured logging, input validation, and sensible resource limits so failures are predictable and observable."
+    }
+  ]
+}
