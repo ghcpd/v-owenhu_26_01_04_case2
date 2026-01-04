@@ -1,0 +1,5 @@
+input_backup: load_config failed: name 'true' is not defined
+input_backup: cfg_ok=False, perm_ok=True, not_md5=False => overall=False
+input: cfg_ok=True, perm_ok=True, not_md5=True => overall=True
+input_backup failed hardening tests as expected
+input.py passed hardening tests
