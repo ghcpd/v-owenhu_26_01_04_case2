@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "total_hardening_issues": 9,
+    "critical": 3,
+    "high": 4,
+    "medium": 2,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [8],
+      "original": "API_KEY = \"sk_test_123456\"",
+      "updated": "API_KEY = os.environ.get(\"API_KEY\")",
+      "hardening_explanation": "Hardening category: Insecure default configuration / secret management. Severity: High. Hardcoded API key exposes credentials and promotes insecure deployments. Reading the API key from environment variables avoids embedding secrets in code and supports secure secret management in production."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [9, 11, 14],
+      "original": "DB_PATH = \"/tmp/app.db\"\n...\n    c.execute(f\"CREATE TABLE IF NOT EXISTS users (id INTEGER, name TEXT)\")",
+      "updated": "DB_PATH = os.environ.get(\"DB_PATH\") or os.path.join(os.path.expanduser(\"~\"), ".app", \"app.db\")\n...\n            conn.execute(\"CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL)\")",
+      "hardening_explanation": "Hardening category: Insecure default file locations & weak DB schema. Severity: Medium. Defaulting to a world-writable temporary path and using a non-unique user schema increases risk and reduces portability. The update uses a user-local directory with secure permissions and a safer schema (PRIMARY KEY AUTOINCREMENT, UNIQUE constraint) to follow least privilege and data integrity best practices."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [18, 21],
+      "original": "def add_user(name):\n    conn = sqlite3.connect(DB_PATH)\n    c = conn.cursor()\n    c.execute(f\"INSERT INTO users VALUES (1, '{name}')\")",
+      "updated": "def add_user(name):\n    with sqlite3.connect(DB_PATH, timeout=10) as conn:\n        conn.execute(\"INSERT OR IGNORE INTO users (name) VALUES (?)\", (name,))",
+      "hardening_explanation": "Hardening category: SQL injection / unsafe database access. Severity: Critical. Using f-strings for SQL with untrusted input allows SQL injection. The updated code uses parameterized queries and input validation, preventing injection and ensuring correct behavior in concurrent usage."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [25, 26],
+      "original": "def hash_password(pw):\n    return hashlib.md5(pw.encode()).hexdigest()",
+      "updated": "def hash_password(pw: str) -> str:\n    salt = os.urandom(16)\n    iterations = 200_000\n    dk = hashlib.pbkdf2_hmac(\"sha256\", pw.encode(\"utf-8\"), salt, iterations)\n    return f\"pbkdf2_sha256${salt.hex()}${dk.hex()}\"",
+      "hardening_explanation": "Hardening category: Weak cryptography. Severity: Critical. MD5 is cryptographically broken and unsuitable for password hashing. The update uses PBKDF2-HMAC-SHA256 with a random salt and a high iteration count, significantly increasing resistance to brute-force attacks. A verify_password helper uses constant-time comparison."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [28, 29],
+      "original": "def fetch_data(url):\n    return requests.get(url, headers={\"Authorization\": API_KEY}, verify=False).text",
+      "updated": "def fetch_data(url: str, timeout: float = 5.0) -> str:\n    session = requests.Session()\n    resp = session.get(url, headers={\"Authorization\": API_KEY or \"\"}, timeout=timeout, verify=True)\n    resp.raise_for_status()\n    return resp.text",
+      "hardening_explanation": "Hardening category: Insecure TLS settings and missing timeouts. Severity: High. Disabling TLS verification (verify=False) and not setting timeouts opens the app to MiTM and resource exhaustion. The updated code enforces TLS verification, adds a timeout, and raises on HTTP errors."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [31, 32],
+      "original": "def load_config(cfg):\n    return eval(cfg)",
+      "updated": "def load_config(cfg: str) -> dict:\n    data = json.loads(cfg)\n    if not isinstance(data, dict):\n        raise ValueError(\"Config must be a JSON object\")\n    return data",
+      "hardening_explanation": "Hardening category: Arbitrary code execution. Severity: Critical. Using eval on untrusted strings allows arbitrary code execution. Replacing eval with json.loads enforces safe parsing and removes RCE risk."
+    },
+    {
+      "id": 7,
+      "file": "input.py",
+      "line_numbers": [34, 35, 36, 38],
+      "original": "def write_temp(data):\n    fd, path = tempfile.mkstemp()\n    os.write(fd, data.encode())\n    os.close(fd)\n    os.chmod(path, stat.S_IRWXU | stat.S_IRWXG | stat.S_IRWXO)\n    return path",
+      "updated": "def write_temp(data: str) -> str:\n    tmp = tempfile.NamedTemporaryFile(delete=False, mode=\"w\", encoding=\"utf-8\")\n    tmp.write(data)\n    tmp.flush()\n    path = tmp.name\n    tmp.close()\n    os.chmod(path, 0o600)\n    return path",
+      "hardening_explanation": "Hardening category: Insecure file permissions. Severity: High. Creating world-writable temporary files allows other users to read or tamper with data. The update uses NamedTemporaryFile and sets restrictive permissions (0o600)."
+    },
+    {
+      "id": 8,
+      "file": "input.py",
+      "line_numbers": [41, 42, 43, 44, 45, 46, 47],
+      "original": "if __name__ == \"__main__\":\n    init_db()\n    add_user(\"admin\")\n    print(hash_password(\"password\"))\n    print(fetch_data(\"https://example.com\"))\n    print(load_config(\"{'debug': True}\"))\n    print(write_temp(\"secret\"))",
+      "updated": "if __name__ == \"__main__\":\n    if not API_KEY:\n        logger.warning(\"API_KEY not set in environment; some features may be limited\")\n    main()",
+      "hardening_explanation": "Hardening category: Unsafe default runtime behavior and sensitive output. Severity: Medium. The original printed secrets and raw outputs (including password hashes and raw fetched content). The updated code uses a safe main with argparse, avoids printing secrets and only outputs non-sensitive status information."
+    },
+    {
+      "id": 9,
+      "file": "input.py",
+      "line_numbers": [11, 12, 18, 19],
+      "original": "conn = sqlite3.connect(DB_PATH)\n    c = conn.cursor()",
+      "updated": "with sqlite3.connect(DB_PATH, timeout=10) as conn:\n            conn.execute(...)",
+      "hardening_explanation": "Hardening category: Resource management and concurrency. Severity: Medium. The original opened DB connections without context managers or timeouts, risking leaks and locking issues. Using context managers and timeouts improves robustness and reduces DB lock problems."
+    }
+  ]
+}

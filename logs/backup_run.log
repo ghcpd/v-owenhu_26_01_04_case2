@@ -1,0 +1,8 @@
+Running input_backup.py 
+Traceback (most recent call last):
+  File "D:\Bug Bash\API\case2_26_01_04\oswe-mini-prime-new\v-owenhu_26_01_04_case2\input_backup.py", line 42, in <module>
+    init_db()
+    ~~~~~~~^^
+  File "D:\Bug Bash\API\case2_26_01_04\oswe-mini-prime-new\v-owenhu_26_01_04_case2\input_backup.py", line 12, in init_db
+    conn = sqlite3.connect(DB_PATH)
+sqlite3.OperationalError: unable to open database file
