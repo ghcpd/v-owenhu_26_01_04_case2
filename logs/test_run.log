@@ -1,0 +1,37 @@
+2026-01-04T16:12:28.389506 - Detected environment: windows
+2026-01-04T16:12:28.390201 - Testing input_backup.py...
+2026-01-04T16:12:28.724665 - Command output: Traceback (most recent call last):
+  File "D:\Bug Bash\API\case2_26_01_04\grok-fast\v-owenhu_26_01_04_case2\input_backup.py", line 42, in <module>
+    init_db()
+    ~~~~~~~^^
+  File "D:\Bug Bash\API\case2_26_01_04\grok-fast\v-owenhu_26_01_04_case2\input_backup.py", line 12, in init_db
+    conn = sqlite3.connect(DB_PATH)
+sqlite3.OperationalError: unable to open database file
+
+2026-01-04T16:12:28.725856 - TEST PASSED: input_backup.py failed as expected
+2026-01-04T16:12:28.726692 - Testing input.py...
+2026-01-04T16:12:31.181963 - Command output: 1b2f345f50857b23a8b913b394b1c860:24aadaccfa7b6c04ef0dd45ce04e1b78ec8ab595641dc1eda317d4f50e42f0b1
+{
+  "args": {}, 
+  "headers": {
+    "Accept": "*/*", 
+    "Accept-Encoding": "gzip, deflate", 
+    "Authorization": "sk_test_123456", 
+    "Host": "httpbin.org", 
+    "User-Agent": "python-requests/2.31.0", 
+    "X-Amzn-Trace-Id": "Root=1-695a20ee-74dfee79454b30347cab718a"
+  }, 
+  "origin": "167.220.255.116", 
+  "url": "https://httpbin.org/get"
+}
+
+{'debug': True}
+C:\Users\v-owenhu\AppData\Local\Temp\tmpt75tdi3u
+2026-01-04 16:12:29,054 - INFO - Database initialized successfully.
+2026-01-04 16:12:29,058 - INFO - User 'admin' added successfully.
+2026-01-04 16:12:31,154 - INFO - Data fetched from https://httpbin.org/get
+2026-01-04 16:12:31,157 - INFO - Config loaded successfully
+2026-01-04 16:12:31,159 - INFO - Temporary file written to C:\Users\v-owenhu\AppData\Local\Temp\tmpt75tdi3u
+
+2026-01-04T16:12:31.189212 - TEST PASSED: input.py passed
+2026-01-04T16:12:31.189821 - All tests passed

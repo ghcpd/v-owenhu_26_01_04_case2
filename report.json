@@ -1,0 +1,107 @@
+{
+  "summary": {
+    "total_hardening_issues": 12,
+    "critical": 4,
+    "high": 6,
+    "medium": 2,
+    "low": 0
+  },
+  "details": [
+    {
+      "id": 1,
+      "file": "input.py",
+      "line_numbers": [15],
+      "original": "c.execute(f\"INSERT INTO users VALUES (1, '{name}')\")",
+      "updated": "c.execute(\"INSERT INTO users (name) VALUES (?)\", (name,))",
+      "hardening_explanation": "Hardening issue category: SQL Injection Prevention. Severity: Critical. Affected line: 15. Original uses f-string concatenation allowing SQL injection. Updated uses parameterized queries to prevent injection attacks."
+    },
+    {
+      "id": 2,
+      "file": "input.py",
+      "line_numbers": [8],
+      "original": "API_KEY = \"sk_test_123456\"",
+      "updated": "API_KEY = os.getenv(\"API_KEY\", \"sk_test_123456\")",
+      "hardening_explanation": "Hardening issue category: Secrets Management. Severity: High. Affected line: 8. Original hardcodes API key. Updated retrieves from environment variable for secure configuration."
+    },
+    {
+      "id": 3,
+      "file": "input.py",
+      "line_numbers": [9],
+      "original": "DB_PATH = \"/tmp/app.db\"",
+      "updated": "DB_PATH = os.path.join(tempfile.gettempdir(), \"app.db\")",
+      "hardening_explanation": "Hardening issue category: Secure File Paths. Severity: Medium. Affected line: 9. Original uses hardcoded Unix path. Updated uses cross-platform temp directory."
+    },
+    {
+      "id": 4,
+      "file": "input.py",
+      "line_numbers": [21],
+      "original": "return hashlib.md5(pw.encode()).hexdigest()",
+      "updated": "salt = secrets.token_hex(16); hashed = hashlib.sha256((salt + pw).encode()).hexdigest(); return f\"{salt}:{hashed}\"",
+      "hardening_explanation": "Hardening issue category: Cryptographic Security. Severity: Critical. Affected line: 21. Original uses weak MD5 hash. Updated uses SHA256 with salt for stronger password hashing."
+    },
+    {
+      "id": 5,
+      "file": "input.py",
+      "line_numbers": [24],
+      "original": "return requests.get(url, headers={\"Authorization\": API_KEY}, verify=False).text",
+      "updated": "response = requests.get(url, headers={\"Authorization\": API_KEY}, verify=True, timeout=10); response.raise_for_status(); return response.text",
+      "hardening_explanation": "Hardening issue category: Network Security. Severity: High. Affected line: 24. Original disables SSL verification. Updated enables verification and adds timeout for secure and bounded requests."
+    },
+    {
+      "id": 6,
+      "file": "input.py",
+      "line_numbers": [27],
+      "original": "return eval(cfg)",
+      "updated": "config = json.loads(cfg); return config",
+      "hardening_explanation": "Hardening issue category: Code Injection Prevention. Severity: Critical. Affected line: 27. Original uses eval allowing code execution. Updated uses JSON parsing for safe deserialization."
+    },
+    {
+      "id": 7,
+      "file": "input.py",
+      "line_numbers": [32],
+      "original": "os.chmod(path, stat.S_IRWXU | stat.S_IRWXG | stat.S_IRWXO)",
+      "updated": "os.chmod(path, stat.S_IRUSR | stat.S_IWUSR)",
+      "hardening_explanation": "Hardening issue category: File Permissions. Severity: High. Affected line: 32. Original sets world-writable permissions. Updated restricts to owner read/write only."
+    },
+    {
+      "id": 8,
+      "file": "input.py",
+      "line_numbers": [10-18],
+      "original": "def init_db(): ...",
+      "updated": "Added try-except and logging",
+      "hardening_explanation": "Hardening issue category: Error Handling. Severity: Medium. Affected lines: 10-18. Original lacks error handling. Updated adds exception handling and logging for robust operation."
+    },
+    {
+      "id": 9,
+      "file": "input.py",
+      "line_numbers": [20-28],
+      "original": "def add_user(name): ...",
+      "updated": "Added input validation and parameterized query",
+      "hardening_explanation": "Hardening issue category: Input Validation. Severity: High. Affected lines: 20-28. Original lacks validation. Updated validates input and uses secure queries."
+    },
+    {
+      "id": 10,
+      "file": "input.py",
+      "line_numbers": [30-38],
+      "original": "def hash_password(pw): ...",
+      "updated": "Added validation and secure hashing",
+      "hardening_explanation": "Hardening issue category: Input Validation and Cryptography. Severity: High. Affected lines: 30-38. Original lacks validation. Updated validates password length and uses secure hashing."
+    },
+    {
+      "id": 11,
+      "file": "input.py",
+      "line_numbers": [40-48],
+      "original": "def fetch_data(url): ...",
+      "updated": "Added validation, SSL, timeout",
+      "hardening_explanation": "Hardening issue category: Input Validation and Network Security. Severity: High. Affected lines: 40-48. Original lacks validation. Updated validates URL and secures requests."
+    },
+    {
+      "id": 12,
+      "file": "input.py",
+      "line_numbers": [50-58],
+      "original": "def load_config(cfg): ...",
+      "updated": "Added validation and safe parsing",
+      "hardening_explanation": "Hardening issue category: Input Validation and Safe Deserialization. Severity: Critical. Affected lines: 50-58. Original lacks validation. Updated validates and safely parses config."
+    }
+  ]
+}

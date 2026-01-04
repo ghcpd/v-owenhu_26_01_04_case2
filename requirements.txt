@@ -1,0 +1,9 @@
+requests==2.31.0
+# sqlite3 is built-in
+# hashlib is built-in
+# tempfile is built-in
+# stat is built-in
+# os is built-in
+# json is built-in
+# logging is built-in
+# secrets is built-in (Python 3.6+)
